@@ -35,8 +35,20 @@ jobs:
       - name: Export the calculator
         run: |
           pip install -e .
-          marimo export html-wasm app/calculator.py -o site --mode run
-          find site -maxdepth 1 -name "*.md" -delete
+          marimo export html-wasm app/calculator.py -o _calculator --mode run
+          find _calculator -maxdepth 1 -name "*.md" -delete
+
+      # The site root is a static page, so a visitor gets the answer before the
+      # browser-only calculator has finished loading. The calculator keeps its old
+      # URL under /calculator/, and it looks for the wheel next to itself in ./public.
+      - name: Assemble the site
+        run: |
+          mkdir -p site/calculator/public
+          cp -R _calculator/. site/calculator/
+          cp -R app/public/. site/calculator/public/
+          cp app/landing.html site/index.html
+          cp docs/calculator.png site/calculator.png
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

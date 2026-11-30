@@ -15,4 +15,5 @@ dist/
 .venv*/
 app/public/
 site/
+_calculator/
 __marimo__/

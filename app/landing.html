@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evalsize: how many eval examples do I need?</title>
+<meta name="description" content="Sample size and power planning for LLM evals. Comparing a 70% model with a 75% model takes about 469 questions, not 1,251, when both answer the same set.">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --line: #e6e2d8;
+    --ink: #1f2937;
+    --ink-2: #4b5563;
+    --muted: #6b7280;
+    --accent: #6d28d9;
+    --accent-soft: #f3effe;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+  header.bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0; font-size: 15px;
+  }
+  .mark { font-weight: 700; letter-spacing: .01em; font-size: 17px; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-weight: 600; }
+  header nav a:hover { color: var(--ink); }
+  main { padding: 26px 0 40px; }
+  h1 {
+    font-size: clamp(30px, 5.2vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    margin: 0 0 16px;
+  }
+  .lede { font-size: 19px; color: var(--ink-2); margin: 0 0 28px; max-width: 640px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 0 40px; }
+  .button {
+    display: inline-block; background: var(--accent); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 17px;
+    padding: 15px 26px; border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(109, 40, 217, .25);
+  }
+  .button:hover { background: #5b21b6; }
+  .note { font-size: 14px; color: var(--muted); max-width: 320px; }
+  h2 { font-size: 21px; letter-spacing: -.01em; margin: 44px 0 12px; }
+  p { margin: 0 0 16px; }
+  table {
+    width: 100%; border-collapse: collapse; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    font-size: 15px; margin: 16px 0 18px;
+  }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  tr.win td { background: var(--accent-soft); }
+  tr.win strong { color: var(--accent); font-size: 17px; }
+  figure { margin: 30px 0 0; }
+  figure img {
+    width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; text-align: center; }
+  ol.six { padding-left: 22px; margin: 0; }
+  ol.six li { margin: 6px 0; }
+  pre {
+    background: #14161a; color: #e9e6f5; padding: 16px 18px;
+    border-radius: 12px; overflow-x: auto; font-size: 13.5px; line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+  pre + pre { margin-top: 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer {
+    border-top: 1px solid var(--line); padding: 22px 0 40px;
+    font-size: 14px; color: var(--muted);
+  }
+  footer a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="bar wrap">
+  <span class="mark">evalsize</span>
+  <nav>
+    <a href="https://github.com/ai-with-md/evalsize">GitHub</a>
+    <a href="https://pypi.org/project/evalsize/">PyPI</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <h1>How many eval examples do I need?</h1>
+  <p class="lede">Most LLM evals are too small to tell two prompts apart. A 2 point win on 200 questions is inside the noise. These are the planning numbers you want before spending the API budget.</p>
+
+  <div class="cta">
+    <a class="button" href="./calculator/">Open the calculator</a>
+    <span class="note">Runs in your browser. Nothing to install, nothing sent anywhere. The first load takes a few seconds while Python starts up.</span>
+  </div>
+
+  <h2>The number most people get wrong</h2>
+  <p>Comparing a 70% model with a 75% model, at the usual 80% power:</p>
+  <table>
+    <thead>
+      <tr><th>Setup</th><th>Questions needed</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Each model on its own set of questions</td><td>1,251 per model</td></tr>
+      <tr><td>Same questions, models make mistakes independently</td><td>1,254</td></tr>
+      <tr class="win"><td>Same questions, models disagree on 15% of them</td><td><strong>469</strong></td></tr>
+    </tbody>
+  </table>
+  <p>When both models answer the same questions, only the questions where they disagree tell you which one is better. Models tend to get the same questions right and the same ones wrong, so they disagree far less than chance would suggest. Measure the disagreement on a pilot of 50 to 100 questions, then plan the real eval with it.</p>
+
+  <figure>
+    <img src="./calculator.png" alt="The evalsize calculator, showing the number of questions needed to compare two models" width="1400" height="1195">
+    <figcaption>Every number below is a slider in the calculator.</figcaption>
+  </figure>
+
+  <h2>What it answers</h2>
+  <ol class="six">
+    <li>How many questions you need to tell whether B beats A</li>
+    <li>How precise the score you already have is</li>
+    <li>Whether the difference you measured is real (exact McNemar test)</li>
+    <li>Whether to add questions or run each question several times</li>
+    <li>How much an imperfect LLM judge moves the score, and how many answers to label by hand</li>
+    <li>How to test several prompts at once without picking a lucky winner</li>
+  </ol>
+
+  <h2>Or in Python</h2>
+  <pre><code>pip install evalsize</code></pre>
+  <pre><code>import evalsize as es
+
+es.examples_to_compare(baseline=0.70, improvement=0.05, disagreement=0.15)
+# 469
+
+es.pass_rate_interval(passes=160, n=200)
+# Pass rate 80.0% (160 of 200). 95% confidence interval: 73.9% to 85.0%.</code></pre>
+  <p class="muted">No dependencies beyond the standard library. Python 3.9 or newer. Every formula is checked against simulation in the test suite.</p>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    MIT licensed, by <a href="https://github.com/ai-with-md">Meenal Asesh</a>.
+    More tools: <a href="https://ai-with-md.github.io/evalnoise/">evalnoise</a>,
+    <a href="https://ai-with-md.github.io/costplan/">costplan</a>,
+    <a href="https://ai-with-md.github.io/rolloutwatch/">rolloutwatch</a>.
+  </div>
+</footer>
+
+</body>
+</html>
